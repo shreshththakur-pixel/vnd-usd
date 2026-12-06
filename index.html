@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b4a39" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f3a2d" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Swipe through VND and USD amounts, Elk style.">
+<title>VND ⇄ USD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday money tool: quick, calm, readable in Hanoi sunlight
+   IDEA the pocket price ladder people jot on a card, made swipeable the way Elk does it
+   PICTURE the ten-row ladder itself filling the screen: amounts left, conversions right, banknote-colour chips
+   COLOUR white ground, deep dong-green bar, green answers, the real polymer-note colours as chips
+   TYPE Be Vietnam Pro 700 for figures and controls, 400 to 600 for text
+   LAYOUT one screen: a single 56px bar (direction, range), the ladder, a slim rate line at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1210);--ink:light-dark(#0f1a16,#e7f0ec);--mute:light-dark(#5b6a64,#91a39b);--line:light-dark(#e2e8e5,#1e2a26);--band:light-dark(#0b4a39,#0f3a2d);--ans:light-dark(#0a7451,#5fd4a2);--press:light-dark(#edf4f0,#16221e);--gold:#f5c638;--bad:light-dark(#b3261e,#ff8f80)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,Roboto,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:focus-visible{outline:2px solid var(--ans);outline-offset:2px}
+.wrap{width:100%;max-width:560px;margin:0 auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{flex:none;background:var(--band);color:#f2faf6}
+.bar{height:56px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 0 8px}
+.dir{flex:none;height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:10px;background:rgb(255 255 255/.08);color:#f2faf6;font-size:clamp(16px,4.7vw,18px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.dir:active{background:rgb(255 255 255/.16)}
+.dir .ar{width:15px;height:15px;margin:0 -3px;opacity:.7}
+.dir .sw{width:16px;height:16px;opacity:.8;transition:transform .35s}
+.dir.flip .sw{transform:rotate(180deg)}
+.rng{display:flex;align-items:center;gap:2px}
+.nav{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#f2faf6;display:grid;place-items:center}
+.nav:active{background:rgb(255 255 255/.12)}
+.nav svg{width:20px;height:20px}
+.nav:disabled{opacity:.3;cursor:default}
+.lbl{height:44px;min-width:88px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border:0;border-radius:10px;background:none;color:#f2faf6;font-size:clamp(14px,4.2vw,16px);font-weight:700;white-space:nowrap}
+.lbl span{overflow:hidden;text-overflow:ellipsis}
+.lbl svg{display:none;flex:none;width:14px;height:14px}
+.lbl:not(:disabled){background:rgb(255 255 255/.12)}
+.lbl:not(:disabled) svg{display:block}
+.lbl:disabled{cursor:default}
+</style>
+<header class="band"><div class="wrap bar">
+ <h1 class="vh">VND and USD converter</h1>
+ <button class="dir" id="swap" aria-label="Switch to USD to VND"><span id="from">VND</span><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span id="to">USD</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button>
+ <nav class="rng" aria-label="Amount range">
+  <button class="nav" id="prev" aria-label="Smaller amounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lbl" id="zoom" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span id="rangeTxt" aria-live="polite">100k – 1M</span></button>
+  <button class="nav" id="next" aria-label="Bigger amounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ </nav>
+</div></header>
+
+<style>
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.pager{position:relative;flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;view-transition-name:ladder}
+.pager::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow-y:auto;padding:2px 0;--fs:clamp(19px,6.2vw,27px)}
+.pg.m{--fs:clamp(16px,5vw,22px)}
+.pg.s{--fs:clamp(14px,4vw,19px)}
+.row{flex:1 0 46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:0 16px;border:0;background:none;text-align:right}
+.row+.row{border-top:1px solid var(--line)}
+.row:active{background:var(--press)}
+.row:focus-visible{outline-offset:-3px}
+.a,.b{font-size:var(--fs);line-height:1.2;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow:hidden}
+.b{color:var(--ans);font-weight:700}
+.z{opacity:.38}
+.a small,.b small{font-size:.6em;font-weight:500;color:var(--mute);margin-left:.15em}
+.a small.p,.b small.p{margin:0 .05em 0 0}
+.note{position:relative;display:inline-block;width:1.05em;height:.62em;margin-right:.4em;vertical-align:.08em;border-radius:.12em;background:linear-gradient(135deg,color-mix(in srgb,var(--n) 70%,#fff),var(--n));box-shadow:inset 0 0 0 .06em color-mix(in srgb,var(--n) 50%,#fff)}
+.note::after{content:"";position:absolute;right:.13em;top:.13em;width:.2em;height:.36em;border-radius:.05em;background:rgb(255 255 255/.62)}
+.n10{--n:#b98c3c}.n20{--n:#2f65b5}.n50{--n:#c24d86}.n100{--n:#4f8b3b}.n200{--n:#c65a2e}.n500{--n:#2a9cba}
+.nope{animation:nope .3s}
+@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hint{margin:0;padding:8px 16px;text-align:center;font-size:13px;color:var(--mute)}
+.foot{flex:none;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px;line-height:1.35;text-align:center}
+.foot:active{background:var(--press)}
+.foot b{color:var(--ink);font-weight:600;white-space:nowrap}
+.foot .dot{display:none;flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.foot.mine .dot{display:block}
+.foot svg{flex:none;width:14px;height:14px}
+[data-vt=in]::view-transition-old(ladder){animation:.24s ease-in both vo-up}
+[data-vt=in]::view-transition-new(ladder){animation:.24s ease-out both vi-up}
+[data-vt=out]::view-transition-old(ladder){animation:.24s ease-in both vo-dn}
+[data-vt=out]::view-transition-new(ladder){animation:.24s ease-out both vi-dn}
+@keyframes vo-up{to{opacity:0;transform:scale(1.07)}}
+@keyframes vi-up{from{opacity:0;transform:scale(.94)}}
+@keyframes vo-dn{to{opacity:0;transform:scale(.94)}}
+@keyframes vi-dn{from{opacity:0;transform:scale(1.07)}}
+</style>
+<main class="wrap">
+ <div class="pager" id="pager"></div>
+ <p class="hint" id="hint">Swipe left for bigger amounts, right for smaller. Tap a row to zoom in.</p>
+ <button class="foot" id="rateBtn" aria-haspopup="dialog"><span class="dot"></span><span><b id="rateTxt">1 USD = 26,089 VND</b> · <span id="rateSub">mid-market, Dec 5</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.sh{position:relative;padding:22px 20px max(24px,env(safe-area-inset-bottom))}
+.sh h2{margin:0 0 10px;padding-right:48px;font-size:24px;line-height:1.1;letter-spacing:-.02em}
+.sh p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.sh p b{color:var(--ink);font-weight:600;white-space:nowrap}
+.sh p a{color:var(--ans);font-weight:600}
+.sh label{display:block;margin:16px 0 6px;font-weight:600}
+.sh input{width:100%;font:inherit;font-size:20px;font-weight:600;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.sh input:focus{outline:2px solid var(--ans);outline-offset:1px}
+.sh .err{margin:6px 0 0;font-size:14px;color:var(--bad)}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts button{flex:1;min-height:48px;padding:8px 12px;border-radius:12px;font-weight:600}
+.pri{border:0;background:var(--band);color:#fff!important}
+.sec{border:1.5px solid var(--line);background:none}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--press);font-size:24px;line-height:1}
+</style>
+<dialog id="sheet" aria-labelledby="shT">
+ <form class="sh" id="rateForm" method="dialog" novalidate>
+  <h2 id="shT">Exchange rate</h2>
+  <p>Mid-market rate, the one Wise and Google show: <b id="midTxt">1 USD = 26,089 VND</b> (<a id="midLink" href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>, <span id="midDate">Dec 5, 2026</span>). It refreshes when you open the app.</p>
+  <p>Banks and money changers buy dollars a little lower and sell a little higher. Enter the rate you actually get to see real amounts.</p>
+  <label for="custom">Your rate, in VND for 1 USD</label>
+  <input id="custom" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="e.g. 26,400">
+  <p class="err" id="err" hidden>Enter a number between 10,000 and 100,000.</p>
+  <div class="acts"><button type="button" class="sec" id="reset">Use mid-market</button><button type="submit" class="pri">Use my rate</button></div>
+  <button type="button" class="x" id="close" aria-label="Close" autofocus>×</button>
+ </form>
+</dialog>
+
+<script>
+{
+const FALLBACK = {rate: 26089, asOf: '2026-12-05', source: 'exchange-rates.org', url: 'https://www.exchange-rates.org/converter/usd-vnd'}; // first launch with no connection
+// Live mid-market rate, tried in order. Both are free, keyless and refresh once a day.
+const SOURCES = [
+  {url: 'https://open.er-api.com/v6/latest/USD', source: 'ExchangeRate-API', link: 'https://www.exchangerate-api.com',
+   pick: j => j && j.result === 'success' && j.rates ? {rate: j.rates.VND, asOf: new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10)} : null},
+  {url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', source: 'Exchange API', link: 'https://github.com/fawazahmed0/exchange-api',
+   pick: j => j && j.usd ? {rate: j.usd.vnd, asOf: String(j.date)} : null}
+];
+const RKEY = 'vnd-usd-rate-v1', KEY = 'vnd-usd-ladder-v1';
+const SPEC = {vnd: {minStep: 1e3, minTop: 1e3, maxTop: 1e9}, usd: {minStep: 1, minTop: 100, maxTop: 1e7}}; // vnd in dong, usd in cents
+const NOTES = {10000: 'n10', 20000: 'n20', 50000: 'n50', 100000: 'n100', 200000: 'n200', 500000: 'n500'};
+const $ = id => document.getElementById(id);
+const pager = $('pager'), root = document.documentElement, sheet = $('sheet'), inp = $('custom'), err = $('err');
+const nf = new Intl.NumberFormat('en-US'), nf2 = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+
+// A rate record is {rate, asOf: 'YYYY-MM-DD', source, url}; anything from storage or a feed is checked before use.
+const readRate = r => {
+  const m = r && typeof r === 'object' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(r.asOf)) : null, rate = m ? Math.round(Number(r.rate)) : 0;
+  if (!m || !(rate >= 1e4 && rate <= 1e5)) return null;
+  return {rate, asOf: m[0], date: new Date(+m[1], +m[2] - 1, +m[3]), source: String(r.source || 'mid-market').slice(0, 40), url: /^https:\/\/[^\s"<>]+$/.test(String(r.url || '')) ? String(r.url) : ''};
+};
+let mid = readRate(FALLBACK), midNote = '', fetchedAt = 0;
+try { const c = JSON.parse(localStorage.getItem(RKEY) || 'null'), r = readRate(c); if (r && r.date >= mid.date) { mid = r; fetchedAt = Number(c.fetchedAt) || 0; } } catch (e) {}
+const fmtDay = (d, y) => d.toLocaleDateString('en-US', y ? {month: 'short', day: 'numeric', year: 'numeric'} : {month: 'short', day: 'numeric'});
+
+const st = {dir: 'vnd', vnd: {start: 1e5, step: 1e5}, usd: {start: 1e3, step: 1e3}, custom: null, used: {swipe: false, zoom: false}};
+const stack = {vnd: [], usd: []};
+let pages = [], cur = 0, busy = false, lastW = 0, navDepth = 0, ignorePop = false;
+
+const isTop = b => b.start === b.step;
+const pow10 = n => n > 0 && Math.abs(Math.log10(n) - Math.round(Math.log10(n))) < 1e-9;
+const valid = (c, b) => { const p = SPEC[c]; return !!b && Number.isFinite(b.start) && Number.isFinite(b.step) && pow10(b.step) && b.step >= p.minStep && b.step <= p.maxTop && (isTop(b) ? b.step >= p.minTop : b.start > 0 && b.start % (10 * b.step) === 0 && b.start + 9 * b.step <= 10 * p.maxTop); };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s) {
+    if (s.dir === 'vnd' || s.dir === 'usd') st.dir = s.dir;
+    for (const c of ['vnd', 'usd']) if (valid(c, s[c])) st[c] = {start: s[c].start, step: s[c].step};
+    if (Number.isFinite(s.custom) && s.custom >= 1e4 && s.custom <= 1e5) st.custom = s.custom;
+    if (s.used) st.used = {swipe: !!s.used.swipe, zoom: !!s.used.zoom};
+  }
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const buzz = () => { if (!framed && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };
+
+// The ladder: a block is ten values. Top level is step, 2×step … 10×step; a zoomed block is start, start+step … start+9×step.
+const vals = b => Array.from({length: 10}, (_, i) => isTop(b) ? (i + 1) * b.step : b.start + i * b.step);
+const nextOf = (c, b) => { const p = SPEC[c]; if (isTop(b)) return b.step * 10 <= p.maxTop ? {start: b.step * 10, step: b.step * 10} : null; const s = b.start + 10 * b.step; return s + 9 * b.step <= 10 * p.maxTop ? {start: s, step: b.step} : null; };
+const prevOf = (c, b) => { const p = SPEC[c]; if (isTop(b)) return b.step / 10 >= p.minTop ? {start: b.step / 10, step: b.step / 10} : null; const s = b.start - 10 * b.step; return s > 0 ? {start: s, step: b.step} : b.step >= p.minTop ? {start: b.step, step: b.step} : null; };
+const within = (p, v) => { const vs = vals(p); return v >= vs[0] && v <= vs[9]; };
+const parentOf = (c, b) => {
+  const s = stack[c];
+  while (s.length) { const p = s.pop(); if (p.step === b.step * 10 && within(p, b.start)) return p; }
+  const ps = b.step * 10, span = ps * 10, start = Math.floor(b.start / span) * span, top = Math.max(ps, SPEC[c].minTop);
+  return start ? {start, step: ps} : {start: top, step: top};
+};
+
+const rate = () => st.custom || mid.rate;
+const toCents = v => Math.round(v / rate() * 100);
+const toVnd = c => { const x = c / 100 * rate(); return x >= 1e7 ? Math.round(x / 1e3) * 1e3 : x >= 1e5 ? Math.round(x / 100) * 100 : Math.round(x); };
+const dim = s => { const m = s.match(/^(.*?\d)((?:,000)+)$/); return m ? `${m[1]}<span class="z">${m[2]}</span>` : s; };
+const vndH = n => dim(nf.format(n)) + '<small>₫</small>';
+const usdH = (c, dec) => '<small class="p">$</small>' + (dec ? nf2.format(c / 100) : dim(nf.format(Math.round(c / 100))));
+const kV = n => { const [u, x] = n >= 1e9 ? [1e9, 'B'] : n >= 1e6 ? [1e6, 'M'] : n >= 1e3 ? [1e3, 'k'] : [1, '']; return +(n / u).toFixed(3) + x; };
+const kU = (c, dec) => { const d = c / 100; return '$' + (d >= 1e3 ? kV(d) : dec ? nf2.format(d) : nf.format(d)); };
+const plain = h => h.replace(/<[^>]+>/g, '');
+// Short range label for the bar: "100k – 1M", or "200–290k" when both ends share a unit.
+const rangeText = (c, b) => {
+  const v = vals(b), f = c === 'vnd' ? kV : x => kU(x, b.step < 100);
+  const a = f(v[0]), z = f(v[9]), s = a.replace(/[^kMB]/g, '');
+  return s && s === z.replace(/[^kMB]/g, '') ? a.slice(0, -s.length) + '–' + (c === 'vnd' ? z : z.slice(1)) : a + ' – ' + z;
+};
+const rangeSay = (c, b) => rangeText(c, b) + (c === 'vnd' ? ' dong' : '');
+
+const pageHTML = (c, b, here) => {
+  const v = vals(b);
+  let rows;
+  if (c === 'vnd') {
+    const o = v.map(toCents), dec = o[9] < 1e5;
+    rows = v.map((x, i) => ({x, a: vndH(x), b: usdH(o[i], dec), n: NOTES[x], say: `${nf.format(x)} dong is ${dec ? nf2.format(o[i] / 100) : nf.format(Math.round(o[i] / 100))} dollars`}));
+  } else {
+    const dec = b.step < 100;
+    rows = v.map(x => { const o = toVnd(x); return {x, a: usdH(x, dec), b: vndH(o), say: `${dec ? nf2.format(x / 100) : nf.format(x / 100)} dollars is ${nf.format(o)} dong`}; });
+  }
+  const len = Math.max(...rows.map(r => Math.max(plain(r.a).length, plain(r.b).length)));
+  const cls = len >= 14 ? ' s' : len >= 11 ? ' m' : '';
+  return `<section class="pg${cls}" aria-label="${rangeSay(c, b)}"${here ? '' : ' inert'}>` + rows.map(r =>
+    `<button class="row" data-v="${r.x}" aria-label="${r.say}, tap to zoom in"><span class="a">${r.n ? `<i class="note ${r.n}"></i>` : ''}${r.a}</span><span class="b">${r.b}</span></button>`).join('') + '</section>';
+};
+
+const renderRate = () => {
+  const old = (Date.now() - mid.date) / 864e5 > 4;
+  $('rateTxt').textContent = `1 USD = ${nf.format(rate())} VND`;
+  $('rateSub').textContent = st.custom ? 'your rate' : `mid-market, ${fmtDay(mid.date)}${old ? ' · may be out of date' : ''}${midNote}`;
+  $('rateBtn').classList.toggle('mine', !!st.custom);
+  $('rateBtn').setAttribute('aria-label', `Exchange rate: ${$('rateTxt').textContent}, ${$('rateSub').textContent}. Change rate`);
+  $('midTxt').textContent = `1 USD = ${nf.format(mid.rate)} VND`;
+  $('midDate').textContent = fmtDay(mid.date, true);
+  const a = $('midLink'); a.textContent = mid.source;
+  if (mid.url) a.href = mid.url; else a.removeAttribute('href');
+};
+// Android back gesture: while zoomed in, one history entry exists so Back zooms out; at the top level Back leaves the app.
+const syncNav = () => {
+  const zoomed = !isTop(st[st.dir]);
+  if (zoomed && !navDepth) { try { history.pushState({vndUsdZoom: 1}, ''); navDepth = 1; } catch (e) {} }
+  else if (!zoomed && navDepth) { navDepth = 0; ignorePop = true; history.back(); }
+};
+const render = () => {
+  const c = st.dir, b = st[c], p = prevOf(c, b), n = nextOf(c, b), top = isTop(b);
+  pages = [p, b, n].filter(Boolean); cur = p ? 1 : 0;
+  pager.innerHTML = pages.map((x, i) => pageHTML(c, x, i === cur)).join('');
+  pager.scrollLeft = pager.children[cur].offsetLeft;
+  $('from').textContent = c.toUpperCase(); $('to').textContent = c === 'vnd' ? 'USD' : 'VND';
+  $('swap').classList.toggle('flip', c === 'usd');
+  $('swap').setAttribute('aria-label', c === 'vnd' ? 'VND to USD. Switch to USD to VND' : 'USD to VND. Switch to VND to USD');
+  $('prev').disabled = !p; $('next').disabled = !n;
+  $('rangeTxt').textContent = rangeText(c, b);
+  $('zoom').disabled = top;
+  if (top) $('zoom').removeAttribute('aria-label'); else $('zoom').setAttribute('aria-label', `Zoom out from ${rangeSay(c, b)}`);
+  renderRate();
+  $('hint').hidden = st.used.swipe && st.used.zoom;
+  syncNav();
+};
+
+const vt = (kind, fn) => {
+  if (busy) return;
+  if (reduced || !document.startViewTransition) return fn();
+  busy = true; root.dataset.vt = kind;
+  setTimeout(() => { busy = false; }, 900);
+  const run = () => { busy = false; fn(); };
+  try {
+    const t = document.startViewTransition(run);
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
+    t.finished.catch(() => {}).then(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
+  } catch (e) { delete root.dataset.vt; run(); }
+};
+
+// Swiping is native scroll-snap: three pages (smaller, current, bigger); once a swipe settles, re-centre on the new page.
+const settle = () => {
+  const k = pager.children; let best = cur, bd = Infinity;
+  for (let i = 0; i < k.length; i++) { const d = Math.abs(k[i].offsetLeft - pager.scrollLeft); if (d < bd) { bd = d; best = i; } }
+  if (best === cur || bd > 2 || !pages[best]) return;
+  st[st.dir] = pages[best]; st.used.swipe = true; save(); buzz(); render();
+};
+if ('onscrollend' in pager) pager.addEventListener('scrollend', settle);
+else { let t; pager.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(settle, 160); }, {passive: true}); }
+const go = d => { const el = pager.children[cur + d]; if (!el) return; pager.scrollTo({left: el.offsetLeft, behavior: reduced ? 'auto' : 'smooth'}); if (reduced) settle(); };
+$('prev').addEventListener('click', () => go(-1));
+$('next').addEventListener('click', () => go(1));
+
+pager.addEventListener('click', e => {
+  const r = e.target.closest('.row');
+  if (!r || r.parentElement !== pager.children[cur] || busy) return;
+  const c = st.dir, b = st[c], step = b.step / 10;
+  if (step < SPEC[c].minStep) { r.classList.remove('nope'); void r.offsetWidth; r.classList.add('nope'); return; }
+  stack[c].push(b); if (stack[c].length > 8) stack[c].shift();
+  st.used.zoom = true; buzz();
+  vt('in', () => { st[c] = {start: +r.dataset.v, step}; save(); render(); });
+});
+const zoomOut = () => { const c = st.dir, b = st[c]; if (isTop(b) || busy) return; const p = parentOf(c, b); buzz(); vt('out', () => { st[c] = p; save(); render(); }); };
+$('zoom').addEventListener('click', zoomOut);
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  navDepth = 0;
+  if (!isTop(st[st.dir])) zoomOut();
+});
+$('swap').addEventListener('click', () => { buzz(); vt('swap', () => { st.dir = st.dir === 'vnd' ? 'usd' : 'vnd'; save(); render(); }); });
+document.addEventListener('keydown', e => {
+  if (sheet.open || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  else if ((e.key === 'Escape' || e.key === 'Backspace') && !isTop(st[st.dir])) { e.preventDefault(); zoomOut(); }
+});
+
+const closeSheet = () => { try { sheet.close(); } catch (e) { sheet.removeAttribute('open'); } };
+$('rateBtn').addEventListener('click', () => {
+  inp.value = st.custom ? nf.format(st.custom) : ''; err.hidden = true;
+  try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); }
+});
+$('close').addEventListener('click', closeSheet);
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+$('reset').addEventListener('click', () => { st.custom = null; save(); closeSheet(); render(); });
+$('rateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = +inp.value.replace(/\D/g, '');
+  if (!(n >= 1e4 && n <= 1e5)) { err.hidden = false; inp.focus(); return; }
+  st.custom = n === mid.rate ? null : n; save(); closeSheet(); render();
+});
+
+const ro = new ResizeObserver(() => { const w = pager.clientWidth, el = pager.children[cur]; if (w === lastW) return; lastW = w; if (el) pager.scrollLeft = el.offsetLeft; });
+ro.observe(pager);
+render();
+
+// Fetch the live rate on open, and again when the app comes back to the screen after 3 hours.
+let loading = false;
+const refresh = async () => {
+  if (loading || Date.now() - fetchedAt < 3 * 36e5) return;
+  loading = true;
+  for (const s of SOURCES) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const res = await fetch(s.url, {cache: 'no-cache', signal: ctl.signal});
+      const p = s.pick(await res.json()), r = p && readRate({...p, source: s.source, url: s.link});
+      clearTimeout(t);
+      if (r) {
+        fetchedAt = Date.now(); midNote = '';
+        if (r.date >= mid.date) mid = r;
+        try { localStorage.setItem(RKEY, JSON.stringify({rate: mid.rate, asOf: mid.asOf, source: mid.source, url: mid.url, fetchedAt})); } catch (e) {}
+        loading = false; render(); return;
+      }
+    } catch (e) { clearTimeout(t); }
+  }
+  loading = false; midNote = ' · offline'; renderRate();
+};
+refresh();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+
+// Works offline after the first visit.
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
