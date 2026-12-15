@@ -1,6 +1,6 @@
 // VND ⇄ USD: keeps the app working offline. Its own files come from the network first (so updates show up), then the cache.
 // Fonts are cached once; exchange-rate requests always go to the network.
-const CACHE = 'vnd-usd-v1';
+const CACHE = 'vnd-usd-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,10 +15,12 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
   if (url.origin === location.origin) {
+    // A page opened from the widget carries ?from=…&amt=…: it is the same page, so it is cached and found as './'.
+    const nav = req.mode === 'navigate';
     e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(nav ? './' : req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+    }).catch(() => caches.match(nav ? './' : req, {ignoreSearch: true}).then(hit => hit || caches.match('./index.html'))));
   } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

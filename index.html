@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b4a39" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f3a2d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="Swipe through VND and USD amounts, Elk style.">
 <title>VND ⇄ USD</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,10 +17,11 @@
 /* VOICE everyday money tool: quick, calm, readable in Hanoi sunlight
    IDEA the pocket price ladder people jot on a card, made swipeable the way Elk does it
    PICTURE the ten-row ladder itself filling the screen: amounts left, conversions right, banknote-colour chips
-   COLOUR white ground, deep dong-green bar, green answers, the real polymer-note colours as chips
+   COLOUR always dark: true black ground like the home screen, hairlines, pale mint answers, the real polymer-note colours as chips
    TYPE Be Vietnam Pro 700 for figures and controls, 400 to 600 for text
-   LAYOUT one screen: a single 56px bar (direction, range), the ladder, a slim rate line at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1210);--ink:light-dark(#0f1a16,#e7f0ec);--mute:light-dark(#5b6a64,#91a39b);--line:light-dark(#e2e8e5,#1e2a26);--band:light-dark(#0b4a39,#0f3a2d);--ans:light-dark(#0a7451,#5fd4a2);--press:light-dark(#edf4f0,#16221e);--gold:#f5c638;--bad:light-dark(#b3261e,#ff8f80)}
+   LAYOUT one screen: a single 56px bar (direction, range), the ladder, a slim rate line at the bottom
+   LINKS ?from=vnd&amt=10000 (or from=usd&amt=1, in dollars) opens that range: the home screen widget uses it */
+:root{color-scheme:dark;--bg:#000;--surf:#101312;--ink:#f1f3f2;--mute:#9aa09d;--line:#1f2322;--band:#000;--ans:#a8e6c9;--press:#141817;--gold:#f5c638;--bad:#ff8f80}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,Roboto,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -34,19 +35,19 @@ button:focus-visible{outline:2px solid var(--ans);outline-offset:2px}
 <body>
 
 <style>
-.band{flex:none;background:var(--band);color:#f2faf6}
+.band{flex:none;background:var(--band);color:var(--ink);border-bottom:1px solid var(--line)}
 .bar{height:56px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 0 8px}
-.dir{flex:none;height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:10px;background:rgb(255 255 255/.08);color:#f2faf6;font-size:clamp(16px,4.7vw,18px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.dir{flex:none;height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:10px;background:rgb(255 255 255/.08);color:var(--ink);font-size:clamp(16px,4.7vw,18px);line-height:1;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .dir:active{background:rgb(255 255 255/.16)}
 .dir .ar{width:15px;height:15px;margin:0 -3px;opacity:.7}
 .dir .sw{width:16px;height:16px;opacity:.8;transition:transform .35s}
 .dir.flip .sw{transform:rotate(180deg)}
 .rng{display:flex;align-items:center;gap:2px}
-.nav{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#f2faf6;display:grid;place-items:center}
+.nav{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center}
 .nav:active{background:rgb(255 255 255/.12)}
 .nav svg{width:20px;height:20px}
 .nav:disabled{opacity:.3;cursor:default}
-.lbl{height:44px;min-width:88px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border:0;border-radius:10px;background:none;color:#f2faf6;font-size:clamp(14px,4.2vw,16px);font-weight:700;white-space:nowrap}
+.lbl{height:44px;min-width:88px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:clamp(14px,4.2vw,16px);font-weight:700;white-space:nowrap}
 .lbl span{overflow:hidden;text-overflow:ellipsis}
 .lbl svg{display:none;flex:none;width:14px;height:14px}
 .lbl:not(:disabled){background:rgb(255 255 255/.12)}
@@ -107,8 +108,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 </main>
 
 <style>
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog{border:0;border-top:1px solid var(--line);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--surf);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.7)}
 .sh{position:relative;padding:22px 20px max(24px,env(safe-area-inset-bottom))}
 .sh h2{margin:0 0 10px;padding-right:48px;font-size:24px;line-height:1.1;letter-spacing:-.02em}
 .sh p{margin:0 0 10px;font-size:15px;color:var(--mute)}
@@ -120,7 +121,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 .sh .err{margin:6px 0 0;font-size:14px;color:var(--bad)}
 .acts{display:flex;gap:10px;margin-top:16px}
 .acts button{flex:1;min-height:48px;padding:8px 12px;border-radius:12px;font-weight:600}
-.pri{border:0;background:var(--band);color:#fff!important}
+.pri{border:0;background:var(--ans);color:#000!important}
 .sec{border:1.5px solid var(--line);background:none}
 .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--press);font-size:24px;line-height:1}
 </style>
@@ -183,6 +184,15 @@ try {
   }
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+// A link from the home screen widget: ?from=vnd&amt=10000 opens 10k–100k, ?from=usd&amt=10 opens $10–$100.
+try {
+  const q = new URLSearchParams(location.search), c = q.get('from'), a = Number(q.get('amt'));
+  if ((c === 'vnd' || c === 'usd') && a > 0) {
+    const u = c === 'usd' ? Math.round(a * 100) : a, b = {start: u, step: u};
+    if (valid(c, b)) { st.dir = c; st[c] = b; save(); }
+  }
+  if (location.search) history.replaceState(null, '', location.pathname);
+} catch (e) {}
 const buzz = () => { if (!framed && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };
 
 // The ladder: a block is ten values. Top level is step, 2×step … 10×step; a zoomed block is start, start+step … start+9×step.
