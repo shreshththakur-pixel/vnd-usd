@@ -19,3 +19,13 @@ Open https://shreshththakur-pixel.github.io/vnd-usd/ in Chrome on Android, tap â
 - `manifest.webmanifest`: app name, colours and icons for installing
 - `sw.js`: offline support
 - `icon-*.png`: app icons (standard and Android adaptive)
+
+## Android app
+
+`android/` is a small Android app: the same converter (bundled, works offline) plus a home screen widget
+(10k to 100M â‚« in dollars; tap a row to open that range). GitHub Actions builds it on every change and
+publishes `VND-USD.apk` as a release:
+https://github.com/shreshththakur-pixel/vnd-usd/releases/latest/download/VND-USD.apk
+
+The signing key `android/release.p12` is encrypted; its password lives only in the `KEYSTORE_PASSWORD`
+repository secret. Keep that password: a new key means uninstalling the app before the next update.

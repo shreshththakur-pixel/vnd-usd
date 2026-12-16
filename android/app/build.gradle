@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Each GitHub build gets a higher version, so a new APK installs over the old one.
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'io.github.shreshth.vndusd'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.shreshth.vndusd'
+        minSdk 26
+        targetSdk 34
+        versionCode run
+        versionName "1.${run}"
+    }
+
+    // The key is in the repo, encrypted; its password is the KEYSTORE_PASSWORD secret.
+    // Same key every build, so updates keep the app's data and the widget.
+    signingConfigs {
+        release {
+            storeFile file('../release.p12')
+            storeType 'pkcs12'
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'vndusd'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

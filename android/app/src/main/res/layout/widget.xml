@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10 rows; the widget code shows 5, or all 10 when it is tall. The texts here are the preview. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout android:id="@+id/row0" style="@style/WRow">
+        <TextView android:id="@+id/label0" style="@style/WLabel" android:text="10k ₫" />
+        <TextView android:id="@+id/value0" style="@style/WValue" android:text="$0.38" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line1" style="@style/WLine" />
+    <LinearLayout android:id="@+id/row1" style="@style/WRow">
+        <TextView android:id="@+id/label1" style="@style/WLabel" android:text="100k ₫" />
+        <TextView android:id="@+id/value1" style="@style/WValue" android:text="$3.83" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line2" style="@style/WLine" />
+    <LinearLayout android:id="@+id/row2" style="@style/WRow">
+        <TextView android:id="@+id/label2" style="@style/WLabel" android:text="1M ₫" />
+        <TextView android:id="@+id/value2" style="@style/WValue" android:text="$38.29" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line3" style="@style/WLine" />
+    <LinearLayout android:id="@+id/row3" style="@style/WRow">
+        <TextView android:id="@+id/label3" style="@style/WLabel" android:text="10M ₫" />
+        <TextView android:id="@+id/value3" style="@style/WValue" android:text="$383" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line4" style="@style/WLine" />
+    <LinearLayout android:id="@+id/row4" style="@style/WRow">
+        <TextView android:id="@+id/label4" style="@style/WLabel" android:text="100M ₫" />
+        <TextView android:id="@+id/value4" style="@style/WValue" android:text="$3,829" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line5" style="@style/WLine" android:visibility="gone" />
+    <LinearLayout android:id="@+id/row5" style="@style/WRow" android:visibility="gone">
+        <TextView android:id="@+id/label5" style="@style/WLabel" />
+        <TextView android:id="@+id/value5" style="@style/WValue" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line6" style="@style/WLine" android:visibility="gone" />
+    <LinearLayout android:id="@+id/row6" style="@style/WRow" android:visibility="gone">
+        <TextView android:id="@+id/label6" style="@style/WLabel" />
+        <TextView android:id="@+id/value6" style="@style/WValue" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line7" style="@style/WLine" android:visibility="gone" />
+    <LinearLayout android:id="@+id/row7" style="@style/WRow" android:visibility="gone">
+        <TextView android:id="@+id/label7" style="@style/WLabel" />
+        <TextView android:id="@+id/value7" style="@style/WValue" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line8" style="@style/WLine" android:visibility="gone" />
+    <LinearLayout android:id="@+id/row8" style="@style/WRow" android:visibility="gone">
+        <TextView android:id="@+id/label8" style="@style/WLabel" />
+        <TextView android:id="@+id/value8" style="@style/WValue" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/line9" style="@style/WLine" android:visibility="gone" />
+    <LinearLayout android:id="@+id/row9" style="@style/WRow" android:visibility="gone">
+        <TextView android:id="@+id/label9" style="@style/WLabel" />
+        <TextView android:id="@+id/value9" style="@style/WValue" />
+    </LinearLayout>
+</LinearLayout>
