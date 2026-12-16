@@ -85,7 +85,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .n10{--n:#b98c3c}.n20{--n:#2f65b5}.n50{--n:#c24d86}.n100{--n:#4f8b3b}.n200{--n:#c65a2e}.n500{--n:#2a9cba}
 .nope{animation:nope .3s}
 @keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.hint{margin:0;padding:8px 16px;text-align:center;font-size:13px;color:var(--mute)}
 .foot{flex:none;width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px;line-height:1.35;text-align:center}
 .foot:active{background:var(--press)}
 .foot b{color:var(--ink);font-weight:600;white-space:nowrap}
@@ -103,7 +102,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 </style>
 <main class="wrap">
  <div class="pager" id="pager"></div>
- <p class="hint" id="hint">Swipe left for bigger amounts, right for smaller. Tap a row to zoom in.</p>
  <button class="foot" id="rateBtn" aria-haspopup="dialog"><span class="dot"></span><span><b id="rateTxt">1 USD = 26,089 VND</b> · <span id="rateSub">mid-market, Dec 5</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
 </main>
 
@@ -270,7 +268,6 @@ const render = () => {
   $('zoom').disabled = top;
   if (top) $('zoom').removeAttribute('aria-label'); else $('zoom').setAttribute('aria-label', `Zoom out from ${rangeSay(c, b)}`);
   renderRate();
-  $('hint').hidden = st.used.swipe && st.used.zoom;
   syncNav();
 };
 
